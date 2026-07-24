@@ -1,0 +1,86 @@
+:root {
+  --tinta: #0e2230;
+  --tinta-suave: #48606e;
+  --verde: #0f6b5c;
+  --verde-claro: #e3f2ee;
+  --ambar: #b26a00;
+  --rojo: #a32020;
+  --linea: #d9e2e6;
+  --fondo: #f6f8f8;
+  --blanco: #ffffff;
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+h1, h2, h3 { margin: 0 0 .6rem; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+
+a { color: var(--verde); }
+
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+label { display: block; font-size: .82rem; font-weight: 500; color: var(--tinta-suave); margin-bottom: .3rem; }
+
+input, select, textarea {
+  width: 100%;
+  padding: .6rem .7rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--blanco);
+}
+input:focus, select:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
+
+.campo { margin-bottom: .85rem; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: .6rem 1.1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--verde);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: #0b5548; }
+button:disabled { background: #9db4b0; cursor: not-allowed; }
+button.secundario { background: transparent; color: var(--verde); border: 1px solid var(--linea); }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th {
+  text-align: left; padding: .55rem .6rem; border-bottom: 2px solid var(--linea);
+  font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-suave);
+}
+td { padding: .6rem; border-bottom: 1px solid var(--linea); }
+
+.etiqueta {
+  display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+  font-size: .72rem; font-weight: 600; background: var(--verde-claro); color: var(--verde);
+}
+.etiqueta.alerta { background: #fdf0dd; color: var(--ambar); }
+.etiqueta.critica { background: #fbe6e6; color: var(--rojo); }
+
+.aviso { padding: .7rem .9rem; border-radius: 8px; background: #fbe6e6; color: var(--rojo); font-size: .88rem; margin-bottom: .8rem; }
+.aviso.ok { background: var(--verde-claro); color: var(--verde); }
+
+.metrica { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 500; }
+.metrica-nombre { font-size: .8rem; color: var(--tinta-suave); }

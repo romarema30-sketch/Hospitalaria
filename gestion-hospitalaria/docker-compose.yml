@@ -1,0 +1,86 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: hosp_oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-Oracle_2025}
+      APP_USER: ${DB_USER:-hospital}
+      APP_USER_PASSWORD: ${DB_PASSWORD:-hospital123}
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./db/init:/container-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+    networks: [hospnet]
+
+  backend:
+    build: ./backend
+    container_name: hosp_backend
+    environment:
+      DB_HOST: oracle
+      DB_PORT: 1521
+      DB_SERVICE: ${DB_SERVICE:-FREEPDB1}
+      DB_USER: ${DB_USER:-hospital}
+      DB_PASSWORD: ${DB_PASSWORD:-hospital123}
+      JWT_SECRET: ${JWT_SECRET:-cambia-esta-clave-en-produccion}
+      AES_KEY: ${AES_KEY:-0123456789abcdef0123456789abcdef}
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      TZ: America/Guatemala
+    depends_on:
+      oracle:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - backup_data:/backups
+      - ./backend:/app
+    networks: [hospnet]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: hosp_frontend
+    depends_on: [backend]
+    ports:
+      - "4200:80"
+    networks: [hospnet]
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: hosp_mailhog
+    ports:
+      - "8025:8025"
+    networks: [hospnet]
+
+  backup:
+    image: gvenzl/oracle-free:23-slim
+    container_name: hosp_backup
+    entrypoint: ["/bin/bash", "/scripts/backup.sh"]
+    environment:
+      DB_USER: ${DB_USER:-hospital}
+      DB_PASSWORD: ${DB_PASSWORD:-hospital123}
+      DB_DSN: oracle:1521/${DB_SERVICE:-FREEPDB1}
+    volumes:
+      - ./db/scripts:/scripts:ro
+      - backup_data:/backups
+    depends_on:
+      oracle:
+        condition: service_healthy
+    networks: [hospnet]
+    restart: unless-stopped
+
+volumes:
+  oracle_data:
+  backup_data:
+
+networks:
+  hospnet:
+    driver: bridge
